@@ -1,0 +1,73 @@
+{
+  "xfade": 0.45,
+  "scenes": [
+    {
+      "name": "v01-title",
+      "hold": 3.2
+    },
+    {
+      "name": "v02-onboarding",
+      "hold": 3.3
+    },
+    {
+      "name": "v03-lock",
+      "hold": 3.2
+    },
+    {
+      "name": "v04-vault",
+      "hold": 3.4
+    },
+    {
+      "name": "v05-list",
+      "hold": 3.1
+    },
+    {
+      "name": "v06-switch",
+      "hold": 3.3
+    },
+    {
+      "name": "v07-search",
+      "hold": 3
+    },
+    {
+      "name": "v08-spaces",
+      "hold": 3
+    },
+    {
+      "name": "v09-create",
+      "hold": 3.4
+    },
+    {
+      "name": "v10-review",
+      "hold": 3.4
+    },
+    {
+      "name": "v11-runtime",
+      "hold": 3.5
+    },
+    {
+      "name": "v12-delete",
+      "hold": 3.2
+    },
+    {
+      "name": "v13-security",
+      "hold": 3.4
+    },
+    {
+      "name": "v14-activity",
+      "hold": 3.1
+    },
+    {
+      "name": "v15-devices",
+      "hold": 3.1
+    },
+    {
+      "name": "v16-plans",
+      "hold": 3
+    },
+    {
+      "name": "v17-end",
+      "hold": 3.8
+    }
+  ]
+}

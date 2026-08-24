@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "RNMmkvSpec_cxxmodule_autolinked_build",
+		"source" : "/Users/pl/Documents/Personal/multi-vault/mobile/node_modules/react-native-mmkv/android"
+	}
+}

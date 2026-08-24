@@ -1,0 +1,231 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+  :root { --f: -apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  html, body { margin:0; padding:0; }
+  body {
+    width:393px; height:852px; overflow:hidden; position:relative;
+    background:#F8F9FC; color:#191C2A; font-family:var(--f);
+  }
+  .ic { display:block; flex:none; }
+  .avatar { display:flex; align-items:center; justify-content:center; flex:none; }
+  .row { display:flex; align-items:center; }
+  .col { display:flex; flex-direction:column; }
+  .flex { flex:1; min-width:0; }
+  .clip { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  /* type scale — typography.ts */
+  .t-displayLarge { font:700 34px/41px var(--f); letter-spacing:-0.6px; }
+  .t-display      { font:700 28px/34px var(--f); letter-spacing:-0.4px; }
+  .t-title        { font:600 22px/28px var(--f); letter-spacing:-0.3px; }
+  .t-heading      { font:600 18px/24px var(--f); letter-spacing:-0.2px; }
+  .t-subheading   { font:500 16px/22px var(--f); }
+  .t-body         { font:400 16px/24px var(--f); }
+  .t-bodySmall    { font:400 14px/20px var(--f); }
+  .t-label        { font:500 14px/18px var(--f); }
+  .t-caption      { font:400 12px/16px var(--f); }
+  .t-overline     { font:600 11px/14px var(--f); letter-spacing:0.8px; text-transform:uppercase; }
+  .t-button       { font:600 16px/20px var(--f); letter-spacing:-0.1px; }
+  .t-mono         { font:400 13px/18px Menlo, monospace; }
+
+  .sec  { color:#545A72; }
+  .ter  { color:#9DA2B8; }
+
+  .card {
+    background:#FFFFFF; border:1px solid #E3E5EE; border-radius:16px; padding:16px;
+    box-shadow:0 1px 3px rgba(25, 28, 42, 0.12);
+  }
+  .badge {
+    display:inline-flex; align-items:center; border-radius:999px; padding:4px 8px;
+    font:400 12px/16px var(--f); white-space:nowrap;
+  }
+  .chip {
+    display:inline-flex; align-items:center; border-radius:999px; padding:8px 12px;
+    border:1px solid #E3E5EE; background:#FFFFFF; font:500 14px/18px var(--f); flex:none;
+  }
+  .chip .n { margin-left:6px; padding:0 6px; min-width:20px; text-align:center; border-radius:999px;
+    background:#F1F2F7; color:#545A72; font:400 12px/16px var(--f); }
+  .iconbtn { width:40px; height:40px; border-radius:20px; background:#FFFFFF;
+    display:flex; align-items:center; justify-content:center; flex:none; border:1px solid #E3E5EE; }
+  .seg { display:flex; background:#F1F2F7; border-radius:12px; padding:4px; }
+  .seg > div { flex:1; text-align:center; padding:7px 0; border-radius:9px; font:500 14px/18px var(--f);
+    color:#545A72; }
+  .seg > div.on { background:#FFFFFF; color:#191C2A; box-shadow:0 1px 3px rgba(25, 28, 42, 0.12); }
+  .switch { width:48px; height:29px; border-radius:999px; position:relative; flex:none; }
+  .switch i { position:absolute; top:2.5px; width:24px; height:24px; border-radius:12px; background:#fff;
+    box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .btn { display:flex; align-items:center; justify-content:center; gap:8px; border-radius:12px;
+    font:600 16px/20px var(--f); letter-spacing:-0.1px; }
+  .btn-lg { padding:16px 24px; min-height:52px; }
+  .btn-md { padding:12px 20px; min-height:44px; }
+  .listrow { display:flex; align-items:center; gap:12px; padding:12px 16px; min-height:44px; }
+  .divider { height:1px; background:#F1F2F7; margin-left:60px; }
+
+  .statusbar { position:absolute; top:0; left:0; right:0; height:59px; display:flex; align-items:flex-end;
+    justify-content:space-between; padding:0 24px 8px; z-index:20; pointer-events:none; }
+  .sb-time { font:600 17px/22px var(--f); letter-spacing:-0.2px; padding-left:8px; }
+  .sb-right { display:flex; align-items:center; gap:6px; }
+  .home-ind { position:absolute; left:0; right:0; bottom:0; height:34px; display:flex; align-items:center;
+    justify-content:center; z-index:30; pointer-events:none; }
+  .home-ind > div { width:139px; height:5px; border-radius:3px; opacity:.35; }
+
+  .tabbar { position:absolute; left:0; right:0; bottom:0; height:90px; padding:6px 0 34px;
+    display:flex; align-items:flex-start; z-index:15; }
+  .tabbar .tab { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px;
+    font:400 12px/16px var(--f); }
+  .tabbar .tab.mr { margin-right:36px; }
+  .tabbar .tab.ml { margin-left:36px; }
+  .tabbar .fab { position:absolute; left:50%; transform:translateX(-50%); bottom:48px;
+    width:54px; height:54px; border-radius:27px; display:flex; align-items:center; justify-content:center; }
+
+  .content { position:absolute; top:59px; left:0; right:0; bottom:0; }
+  .pad { padding:0 16px; }
+  .sheet { position:absolute; left:0; right:0; bottom:0; background:#FFFFFF;
+    border-radius:28px 28px 0 0; padding:8px 0 34px; z-index:25; box-shadow:0 -12px 28px rgba(25, 28, 42, 0.12); }
+  .grabber { width:36px; height:4px; border-radius:2px; background:#CBCEDD; margin:6px auto 12px; }
+  .scrim { position:absolute; inset:0; background:rgba(14, 16, 26, 0.45); z-index:24; }
+</style></head><body>
+<div class="statusbar" style="color:#191C2A">
+    <span class="sb-time">14:08</span>
+    <span class="sb-right">
+      <svg width="18" height="12" viewBox="0 0 18 12"><g fill="#191C2A">
+        <rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/>
+        <rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></g></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><g fill="none" stroke="#191C2A" stroke-width="1.6" stroke-linecap="round">
+        <path d="M1 4.2a10 10 0 0 1 14 0"/><path d="M3.6 7a6.5 6.5 0 0 1 8.8 0"/></g>
+        <path d="M8 11.4 6.4 9.6a2.3 2.3 0 0 1 3.2 0z" fill="#191C2A"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12">
+        <rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="#191C2A" stroke-opacity="0.4"/>
+        <rect x="2" y="2" width="15" height="8" rx="2" fill="#191C2A"/>
+        <path d="M23 4.2v3.6a2 2 0 0 0 0-3.6z" fill="#191C2A" fill-opacity="0.4"/></svg>
+    </span>
+  </div>
+
+<div class="content">
+  <div class="pad" style="padding-top:8px">
+    <div class="row">
+      <div class="flex col">
+        <span class="t-caption sec">Good afternoon</span>
+        <span class="t-display clip">Priya</span>
+      </div>
+      <div class="iconbtn"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z" fill="none" opacity="1" stroke="#191C2A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 21l-4.35-4.35" fill="none" opacity="1" stroke="#191C2A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="iconbtn" style="margin-left:8px"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="none" opacity="1" stroke="#5B5BD6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+    <div style="margin-top:16px"><div class="row" style="gap:8px;padding:4px 0;overflow:hidden">
+    <div class="chip" style="background:#5B5BD6;border-color:#5B5BD6;color:#FFFFFF">
+    <svg class="ic" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5 12 12l9-4.5z" fill="none" opacity="1" stroke="#FFFFFF" stroke-width="3.04" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 12.5 12 17l9-4.5" fill="none" opacity="1" stroke="#FFFFFF" stroke-width="3.04" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 17 12 21.5 21 17" fill="none" opacity="1" stroke="#FFFFFF" stroke-width="3.04" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span style="margin-left:6px">All</span>
+    <span class="n" style="background:rgba(255,255,255,.22);color:#fff">15</span>
+  </div>
+    <div class="chip" style="color:#191C2A">
+    <svg class="ic" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" fill="none" opacity="1" stroke="#5B5BD6" stroke-width="3.04" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0" fill="none" opacity="1" stroke="#5B5BD6" stroke-width="3.04" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span style="margin-left:6px">Personal</span>
+    <span class="n" style="">4</span>
+  </div><div class="chip" style="color:#191C2A">
+    <svg class="ic" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" opacity="1" stroke="#0EA5E9" stroke-width="3.04" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" fill="none" opacity="1" stroke="#0EA5E9" stroke-width="3.04" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 13h18" fill="none" opacity="1" stroke="#0EA5E9" stroke-width="3.04" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span style="margin-left:6px">Work</span>
+    <span class="n" style="">5</span>
+  </div><div class="chip" style="color:#191C2A">
+    <svg class="ic" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" fill="none" opacity="1" stroke="#10B981" stroke-width="3.04" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 21a7 7 0 0 1 14 0" fill="none" opacity="1" stroke="#10B981" stroke-width="3.04" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 4.3a4 4 0 0 1 0 7.4" fill="none" opacity="1" stroke="#10B981" stroke-width="3.04" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 13.5a7 7 0 0 1 3 5.5" fill="none" opacity="1" stroke="#10B981" stroke-width="3.04" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span style="margin-left:6px">Clients</span>
+    <span class="n" style="">3</span>
+  </div><div class="chip" style="color:#191C2A">
+    <svg class="ic" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.3 3.5 9.6A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.5 2.6c0 5.7-8.5 10.9-8.5 10.9z" fill="none" opacity="1" stroke="#EC4899" stroke-width="3.04" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span style="margin-left:6px">Social</span>
+    <span class="n" style="">2</span>
+  </div><div class="chip" style="color:#191C2A">
+    <svg class="ic" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z" fill="none" opacity="1" stroke="#F59E0B" stroke-width="3.04" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 10h18" fill="none" opacity="1" stroke="#F59E0B" stroke-width="3.04" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 15h3" fill="none" opacity="1" stroke="#F59E0B" stroke-width="3.04" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span style="margin-left:6px">Finance</span>
+    <span class="n" style="">1</span>
+  </div>
+  </div></div>
+    <div class="row" style="margin-top:16px">
+      <div class="seg flex"><div class="">Custom</div><div class="">Recent</div><div class="on">A–Z</div></div>
+      <div class="iconbtn" style="margin-left:8px"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" opacity="1" stroke="#191C2A" stroke-width="2.6133333333333333" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+  </div>
+  <div style="padding:8px 16px 0;display:flex;flex-direction:column;gap:8px">
+    <div class="card row" style="gap:0">
+    <div class="avatar" style="width:40px;height:40px;border-radius:12px;
+    background:rgba(16, 185, 129, 0.12);border:1px solid rgba(16, 185, 129, 0.2)"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.9-.9L3 20.5l1.5-4.6a8.4 8.4 0 0 1-.9-3.9 8.4 8.4 0 0 1 8.4-8.5h.6a8.4 8.4 0 0 1 8 8z" fill="none" opacity="1" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="flex col" style="margin-left:12px">
+      <div class="row" style="gap:6px">
+        <div class="t-subheading clip flex">WhatsApp Work</div>
+        <span class="badge" style="background:#FFEDD5;color:#F97316">Limited</span>
+      </div>
+      <div class="t-caption sec clip">WhatsApp · +1 415 555-0142</div>
+      <div class="row" style="gap:4px;margin-top:4px;min-width:0"><span style="width:6px;height:6px;border-radius:3px;background:#059669;flex:none"></span><span class="t-caption ter clip">4m ago</span></div>
+    </div>
+    <svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8-5.3-2.9-5.3 2.9 1.1-5.8L3.5 9.7l5.9-.8z" fill="#F59E0B" opacity="0.15" stroke="#F59E0B" stroke-width="2.6133333333333333" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8-5.3-2.9-5.3 2.9 1.1-5.8L3.5 9.7l5.9-.8z" fill="none" stroke="#F59E0B" stroke-width="2.6133333333333333" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div><div class="card row" style="gap:0">
+    <div class="avatar" style="width:40px;height:40px;border-radius:12px;
+    background:rgba(236, 72, 153, 0.12);border:1px solid rgba(236, 72, 153, 0.2)"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h3.5L8 5.5h8L17.5 8H21v12H3z" fill="none" opacity="1" stroke="#EC4899" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 17.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" fill="none" opacity="1" stroke="#EC4899" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="flex col" style="margin-left:12px">
+      <div class="row" style="gap:6px">
+        <div class="t-subheading clip flex">Studio</div>
+        
+      </div>
+      <div class="t-caption sec clip">Instagram · @studio.raman</div>
+      <div class="row" style="gap:4px;margin-top:4px;min-width:0"><span style="width:6px;height:6px;border-radius:3px;background:#059669;flex:none"></span><span class="t-caption ter clip">22m ago</span></div>
+    </div>
+    <svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8-5.3-2.9-5.3 2.9 1.1-5.8L3.5 9.7l5.9-.8z" fill="#F59E0B" opacity="0.15" stroke="#F59E0B" stroke-width="2.6133333333333333" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8-5.3-2.9-5.3 2.9 1.1-5.8L3.5 9.7l5.9-.8z" fill="none" stroke="#F59E0B" stroke-width="2.6133333333333333" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div><div class="card row" style="gap:0">
+    <div class="avatar" style="width:40px;height:40px;border-radius:12px;
+    background:rgba(239, 68, 68, 0.12);border:1px solid rgba(239, 68, 68, 0.2)"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z" fill="none" opacity="1" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 7l9 6 9-6" fill="none" opacity="1" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="flex col" style="margin-left:12px">
+      <div class="row" style="gap:6px">
+        <div class="t-subheading clip flex">Work mail</div>
+        
+      </div>
+      <div class="t-caption sec clip">Gmail · priya@northwind.co</div>
+      <div class="row" style="gap:4px;margin-top:4px;min-width:0"><span class="t-caption ter clip">1h ago</span></div>
+    </div>
+    <svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8-5.3-2.9-5.3 2.9 1.1-5.8L3.5 9.7l5.9-.8z" fill="none" opacity="1" stroke="#9DA2B8" stroke-width="2.6133333333333333" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div><div class="card row" style="gap:0">
+    <div class="avatar" style="width:40px;height:40px;border-radius:12px;
+    background:rgba(14, 165, 233, 0.12);border:1px solid rgba(14, 165, 233, 0.2)"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" opacity="1" stroke="#0EA5E9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" fill="none" opacity="1" stroke="#0EA5E9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 13h18" fill="none" opacity="1" stroke="#0EA5E9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="flex col" style="margin-left:12px">
+      <div class="row" style="gap:6px">
+        <div class="t-subheading clip flex">Recruiting</div>
+        
+      </div>
+      <div class="t-caption sec clip">LinkedIn · Priya Raman</div>
+      <div class="row" style="gap:4px;margin-top:4px;min-width:0"><span class="t-caption ter clip">Yesterday</span></div>
+    </div>
+    <svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8-5.3-2.9-5.3 2.9 1.1-5.8L3.5 9.7l5.9-.8z" fill="none" opacity="1" stroke="#9DA2B8" stroke-width="2.6133333333333333" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div><div class="card row" style="gap:0">
+    <div class="avatar" style="width:40px;height:40px;border-radius:12px;
+    background:rgba(99, 102, 241, 0.12);border:1px solid rgba(99, 102, 241, 0.2)"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18" fill="none" opacity="1" stroke="#6366F1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="flex col" style="margin-left:12px">
+      <div class="row" style="gap:6px">
+        <div class="t-subheading clip flex">Northwind</div>
+        
+      </div>
+      <div class="t-caption sec clip">X · @northwind_co</div>
+      <div class="row" style="gap:4px;margin-top:4px;min-width:0"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5z" fill="none" opacity="1" stroke="#9DA2B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" opacity="1" stroke="#9DA2B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 15v3" fill="none" opacity="1" stroke="#9DA2B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="t-caption ter clip">2d ago</span></div>
+    </div>
+    <svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8-5.3-2.9-5.3 2.9 1.1-5.8L3.5 9.7l5.9-.8z" fill="none" opacity="1" stroke="#9DA2B8" stroke-width="2.6133333333333333" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div><div class="card row" style="gap:0">
+    <div class="avatar" style="width:40px;height:40px;border-radius:12px;
+    background:rgba(245, 158, 11, 0.12);border:1px solid rgba(245, 158, 11, 0.2)"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" fill="none" opacity="1" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 9h17M3.5 15h17" fill="none" opacity="1" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3c2.4 2.4 3.6 5.4 3.6 9S14.4 18.6 12 21c-2.4-2.4-3.6-5.4-3.6-9S9.6 5.4 12 3z" fill="none" opacity="1" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="flex col" style="margin-left:12px">
+      <div class="row" style="gap:6px">
+        <div class="t-subheading clip flex">Acme portal</div>
+        
+      </div>
+      <div class="t-caption sec clip">Custom web service · portal.acme.com</div>
+      <div class="row" style="gap:4px;margin-top:4px;min-width:0"><span class="t-caption ter clip">3d ago</span></div>
+    </div>
+    <svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8-5.3-2.9-5.3 2.9 1.1-5.8L3.5 9.7l5.9-.8z" fill="none" opacity="1" stroke="#9DA2B8" stroke-width="2.6133333333333333" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  </div>
+</div>
+<div class="tabbar" style="background:#FFFFFF;border-top:1px solid #E3E5EE">
+    <div class="tab ">
+      <svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#5B5BD6" opacity="0.15" stroke="#5B5BD6" stroke-width="2.2254545454545456" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8.5v7M8.5 12h7" fill="#5B5BD6" opacity="0.15" stroke="#5B5BD6" stroke-width="2.2254545454545456" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 3v18" fill="#5B5BD6" opacity="0.15" stroke="#5B5BD6" stroke-width="2.2254545454545456" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="none" stroke="#5B5BD6" stroke-width="2.2254545454545456" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8.5v7M8.5 12h7" fill="none" stroke="#5B5BD6" stroke-width="2.2254545454545456" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 3v18" fill="none" stroke="#5B5BD6" stroke-width="2.2254545454545456" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:#5B5BD6">Vault</span></div><div class="tab mr">
+      <svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5 12 12l9-4.5z" fill="none" opacity="1" stroke="#9DA2B8" stroke-width="2.2254545454545456" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 12.5 12 17l9-4.5" fill="none" opacity="1" stroke="#9DA2B8" stroke-width="2.2254545454545456" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 17 12 21.5 21 17" fill="none" opacity="1" stroke="#9DA2B8" stroke-width="2.2254545454545456" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:#9DA2B8">Spaces</span></div><div class="tab ml">
+      <svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5" fill="none" opacity="1" stroke="#9DA2B8" stroke-width="2.2254545454545456" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:#9DA2B8">Activity</span></div><div class="tab ">
+      <svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" fill="none" opacity="1" stroke="#9DA2B8" stroke-width="2.2254545454545456" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.4 14.5a1.6 1.6 0 0 0 .32 1.77l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.6 1.6 0 0 0-1.77-.32 1.6 1.6 0 0 0-.97 1.47V21a2 2 0 1 1-4 0v-.11a1.6 1.6 0 0 0-1.05-1.47 1.6 1.6 0 0 0-1.77.32l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.6 1.6 0 0 0 .32-1.77 1.6 1.6 0 0 0-1.47-.97H3a2 2 0 1 1 0-4h.11a1.6 1.6 0 0 0 1.47-1.05 1.6 1.6 0 0 0-.32-1.77l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.6 1.6 0 0 0 1.77.32H9a1.6 1.6 0 0 0 .97-1.47V3a2 2 0 1 1 4 0v.11a1.6 1.6 0 0 0 .97 1.47 1.6 1.6 0 0 0 1.77-.32l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.6 1.6 0 0 0-.32 1.77V9a1.6 1.6 0 0 0 1.47.97H21a2 2 0 1 1 0 4h-.11a1.6 1.6 0 0 0-1.47.97z" fill="none" opacity="1" stroke="#9DA2B8" stroke-width="2.2254545454545456" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:#9DA2B8">Settings</span></div>
+    <div class="fab" style="background:#5B5BD6;box-shadow:0 6px 14px rgba(25, 28, 42, 0.12)"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" opacity="1" stroke="#FFFFFF" stroke-width="1.956923076923077" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+<div class="home-ind"><div style="background:#191C2A"></div></div>
+</body></html>

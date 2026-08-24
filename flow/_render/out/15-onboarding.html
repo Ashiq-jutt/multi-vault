@@ -1,0 +1,127 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+  :root { --f: -apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  html, body { margin:0; padding:0; }
+  body {
+    width:393px; height:852px; overflow:hidden; position:relative;
+    background:#0E101A; color:#F8F9FC; font-family:var(--f);
+  }
+  .ic { display:block; flex:none; }
+  .avatar { display:flex; align-items:center; justify-content:center; flex:none; }
+  .row { display:flex; align-items:center; }
+  .col { display:flex; flex-direction:column; }
+  .flex { flex:1; min-width:0; }
+  .clip { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  /* type scale — typography.ts */
+  .t-displayLarge { font:700 34px/41px var(--f); letter-spacing:-0.6px; }
+  .t-display      { font:700 28px/34px var(--f); letter-spacing:-0.4px; }
+  .t-title        { font:600 22px/28px var(--f); letter-spacing:-0.3px; }
+  .t-heading      { font:600 18px/24px var(--f); letter-spacing:-0.2px; }
+  .t-subheading   { font:500 16px/22px var(--f); }
+  .t-body         { font:400 16px/24px var(--f); }
+  .t-bodySmall    { font:400 14px/20px var(--f); }
+  .t-label        { font:500 14px/18px var(--f); }
+  .t-caption      { font:400 12px/16px var(--f); }
+  .t-overline     { font:600 11px/14px var(--f); letter-spacing:0.8px; text-transform:uppercase; }
+  .t-button       { font:600 16px/20px var(--f); letter-spacing:-0.1px; }
+  .t-mono         { font:400 13px/18px Menlo, monospace; }
+
+  .sec  { color:#9DA2B8; }
+  .ter  { color:#717892; }
+
+  .card {
+    background:#191C2A; border:1px solid #2E3245; border-radius:16px; padding:16px;
+    box-shadow:0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+  .badge {
+    display:inline-flex; align-items:center; border-radius:999px; padding:4px 8px;
+    font:400 12px/16px var(--f); white-space:nowrap;
+  }
+  .chip {
+    display:inline-flex; align-items:center; border-radius:999px; padding:8px 12px;
+    border:1px solid #2E3245; background:#191C2A; font:500 14px/18px var(--f); flex:none;
+  }
+  .chip .n { margin-left:6px; padding:0 6px; min-width:20px; text-align:center; border-radius:999px;
+    background:#0A0C14; color:#9DA2B8; font:400 12px/16px var(--f); }
+  .iconbtn { width:40px; height:40px; border-radius:20px; background:#191C2A;
+    display:flex; align-items:center; justify-content:center; flex:none; border:1px solid #2E3245; }
+  .seg { display:flex; background:#0A0C14; border-radius:12px; padding:4px; }
+  .seg > div { flex:1; text-align:center; padding:7px 0; border-radius:9px; font:500 14px/18px var(--f);
+    color:#9DA2B8; }
+  .seg > div.on { background:#191C2A; color:#F8F9FC; box-shadow:0 1px 3px rgba(0, 0, 0, 0.4); }
+  .switch { width:48px; height:29px; border-radius:999px; position:relative; flex:none; }
+  .switch i { position:absolute; top:2.5px; width:24px; height:24px; border-radius:12px; background:#fff;
+    box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .btn { display:flex; align-items:center; justify-content:center; gap:8px; border-radius:12px;
+    font:600 16px/20px var(--f); letter-spacing:-0.1px; }
+  .btn-lg { padding:16px 24px; min-height:52px; }
+  .btn-md { padding:12px 20px; min-height:44px; }
+  .listrow { display:flex; align-items:center; gap:12px; padding:12px 16px; min-height:44px; }
+  .divider { height:1px; background:#222534; margin-left:60px; }
+
+  .statusbar { position:absolute; top:0; left:0; right:0; height:59px; display:flex; align-items:flex-end;
+    justify-content:space-between; padding:0 24px 8px; z-index:20; pointer-events:none; }
+  .sb-time { font:600 17px/22px var(--f); letter-spacing:-0.2px; padding-left:8px; }
+  .sb-right { display:flex; align-items:center; gap:6px; }
+  .home-ind { position:absolute; left:0; right:0; bottom:0; height:34px; display:flex; align-items:center;
+    justify-content:center; z-index:30; pointer-events:none; }
+  .home-ind > div { width:139px; height:5px; border-radius:3px; opacity:.35; }
+
+  .tabbar { position:absolute; left:0; right:0; bottom:0; height:90px; padding:6px 0 34px;
+    display:flex; align-items:flex-start; z-index:15; }
+  .tabbar .tab { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px;
+    font:400 12px/16px var(--f); }
+  .tabbar .tab.mr { margin-right:36px; }
+  .tabbar .tab.ml { margin-left:36px; }
+  .tabbar .fab { position:absolute; left:50%; transform:translateX(-50%); bottom:48px;
+    width:54px; height:54px; border-radius:27px; display:flex; align-items:center; justify-content:center; }
+
+  .content { position:absolute; top:59px; left:0; right:0; bottom:0; }
+  .pad { padding:0 16px; }
+  .sheet { position:absolute; left:0; right:0; bottom:0; background:#282C3D;
+    border-radius:28px 28px 0 0; padding:8px 0 34px; z-index:25; box-shadow:0 -12px 28px rgba(0, 0, 0, 0.4); }
+  .grabber { width:36px; height:4px; border-radius:2px; background:#3D4257; margin:6px auto 12px; }
+  .scrim { position:absolute; inset:0; background:rgba(0, 0, 0, 0.6); z-index:24; }
+</style></head><body>
+<div class="statusbar" style="color:#F8F9FC">
+    <span class="sb-time">9:41</span>
+    <span class="sb-right">
+      <svg width="18" height="12" viewBox="0 0 18 12"><g fill="#F8F9FC">
+        <rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/>
+        <rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></g></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><g fill="none" stroke="#F8F9FC" stroke-width="1.6" stroke-linecap="round">
+        <path d="M1 4.2a10 10 0 0 1 14 0"/><path d="M3.6 7a6.5 6.5 0 0 1 8.8 0"/></g>
+        <path d="M8 11.4 6.4 9.6a2.3 2.3 0 0 1 3.2 0z" fill="#F8F9FC"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12">
+        <rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="#F8F9FC" stroke-opacity="0.4"/>
+        <rect x="2" y="2" width="15" height="8" rx="2" fill="#F8F9FC"/>
+        <path d="M23 4.2v3.6a2 2 0 0 0 0-3.6z" fill="#F8F9FC" fill-opacity="0.4"/></svg>
+    </span>
+  </div>
+
+<div class="content col" style="align-items:center;padding:0 32px;text-align:center">
+  <div style="height:44px"></div>
+  <div style="width:200px;height:200px;border-radius:64px;background:rgba(112, 112, 217, 0.16);border:1px solid rgba(112, 112, 217, 0.3);
+    display:flex;align-items:center;justify-content:center"><svg class="ic" width="96" height="96" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 6v6c0 4.6 3.3 8.4 8 9.5 4.7-1.1 8-4.9 8-9.5V6z" fill="none" opacity="1" stroke="#7070D9" stroke-width="0.88" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4" fill="none" opacity="1" stroke="#7070D9" stroke-width="0.88" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+  <div class="t-displayLarge" style="margin-top:40px;font-size:30px;line-height:36px">Separate by design</div>
+  <div class="t-body sec" style="margin-top:12px;max-width:310px">
+    Each instance gets its own cookies, storage and login session. Signing in to one never signs you in to another.
+  </div>
+
+  <div class="row" style="gap:8px;margin-top:32px">
+    <span style="height:6px;border-radius:3px;width:6px;background:#2E3245"></span><span style="height:6px;border-radius:3px;width:22px;background:#7070D9"></span><span style="height:6px;border-radius:3px;width:6px;background:#2E3245"></span>
+  </div>
+
+  <div class="card row" style="margin-top:36px;align-items:flex-start;text-align:left">
+    <svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" fill="none" opacity="1" stroke="#60A5FA" stroke-width="2.8800000000000003" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 11v5M12 7.5h.01" fill="none" opacity="1" stroke="#60A5FA" stroke-width="2.8800000000000003" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="t-caption sec" style="flex:1;margin-left:8px">iOS does not allow any app to run a second copy of another app. MultiVault gives you isolated web workspaces instead, and always tells you which services are fully supported.</span>
+  </div>
+
+  <div style="flex:1"></div>
+  <div class="btn btn-lg" style="width:100%;background:#7070D9;color:#FFFFFF">Continue</div>
+  <div class="t-label sec" style="padding:16px 0 24px">Skip</div>
+</div>
+<div class="home-ind"><div style="background:#F8F9FC"></div></div>
+</body></html>

@@ -1,0 +1,807 @@
+// MultiVault — PostgreSQL schema
+// See docs/03-database-schema.md for intent, invariants and index strategy.
+//
+// SECURITY INVARIANT: there is no column in this schema capable of holding a
+// third-party password. Session material exists only as opaque ciphertext in
+// EncryptedSessionBlob, encrypted with a key the server never receives.
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [pgcrypto, pg_trgm, citext]
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  PENDING_DELETION
+}
+
+enum Platform {
+  IOS
+  ANDROID
+}
+
+enum IsolationStrategy {
+  WEBVIEW /// Isolated per-instance WebView storage partition
+  OAUTH_API /// Official OAuth/OIDC authorisation per instance
+  NATIVE_HANDOFF /// Deep-link out to the installed app; no cloning
+}
+
+enum IsolationLevel {
+  FULL /// Independent cookies, storage, cache and auth state
+  LIMITED /// Partially isolated — limitationNote explains exactly how
+  HANDOFF_ONLY /// No isolation possible; metadata + launch only
+}
+
+enum SessionRevokeReason {
+  USER_LOGOUT
+  USER_REVOKED
+  ADMIN_REVOKED
+  PASSWORD_CHANGED
+  TOKEN_REUSE_DETECTED
+  EXPIRED
+  DEVICE_REMOVED
+}
+
+enum SharePermission {
+  VIEW /// See the configuration
+  USE /// Launch the instance
+  MANAGE /// Edit the configuration
+}
+
+enum ShareStatus {
+  PENDING
+  ACTIVE
+  EXPIRED
+  REVOKED
+  EXHAUSTED
+}
+
+enum BackupType {
+  MANUAL
+  AUTOMATIC
+}
+
+enum BackupStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  EXPIRED
+}
+
+enum SubscriptionPlan {
+  FREE
+  PRO
+  TEAM
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  IN_GRACE_PERIOD
+  ON_HOLD
+  CANCELED
+  EXPIRED
+  REFUNDED
+}
+
+enum PurchaseStore {
+  APPLE
+  GOOGLE
+  MANUAL
+}
+
+enum ActivityCategory {
+  AUTH
+  INSTANCE
+  SPACE
+  SECURITY
+  SYNC
+  BACKUP
+  SHARING
+  SUBSCRIPTION
+  DEVICE
+  SYSTEM
+}
+
+enum ActivitySeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+enum NotificationCategory {
+  SECURITY
+  SHARING
+  SYNC
+  BACKUP
+  SUBSCRIPTION
+  PRODUCT
+}
+
+enum UserAgentMode {
+  DEFAULT
+  MOBILE
+  DESKTOP
+  CUSTOM
+}
+
+enum ThemePreference {
+  SYSTEM
+  LIGHT
+  DARK
+}
+
+// Sync entity/operation/conflict vocabularies live in TypeScript
+// (src/modules/sync/sync.types.ts) — they describe the sync protocol, not
+// any stored column, so keeping them out of the schema avoids a phantom type.
+
+// ---------------------------------------------------------------------------
+// Identity
+// ---------------------------------------------------------------------------
+
+model User {
+  id              String     @id @db.Uuid
+  email           String     @unique @db.Citext
+  emailVerifiedAt DateTime?
+  passwordHash    String
+  displayName     String     @db.VarChar(80)
+  avatarKey       String?    @db.VarChar(120)
+  locale          String     @default("en") @db.VarChar(10)
+  status          UserStatus @default(ACTIVE)
+
+  /// TOTP secret, AES-256-GCM envelope-encrypted with a KMS data key.
+  mfaSecret     String?
+  mfaEnabled    Boolean   @default(false)
+  mfaEnrolledAt DateTime?
+
+  /// Random per-user salt handed to the client for E2EE key derivation.
+  /// The derived key itself never reaches the server.
+  vaultSalt          Bytes?
+  vaultPublicKey     Bytes?
+  vaultConfiguredAt  DateTime?
+  passwordChangedAt  DateTime  @default(now())
+  lastLoginAt        DateTime?
+  deletionScheduledA DateTime?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  devices           Device[]
+  sessions          Session[]
+  spaces            Space[]
+  instances         AppInstance[]
+  recoveryCodes     MfaRecoveryCode[]
+  backups           Backup[]
+  subscription      Subscription?
+  notifications     Notification[]
+  notificationPrefs NotificationPreference[]
+  activityEvents    ActivityEvent[]
+  auditLogs         AuditLog[]        @relation("AuditActor")
+  sharesSent        SharedInstance[]  @relation("ShareOwner")
+  sharesReceived    SharedInstance[]  @relation("ShareRecipient")
+  permissions       InstancePermission[]
+  syncRecords       SyncRecord[]
+  preferences       UserPreference?
+  passwordResets    PasswordResetToken[]
+
+  @@index([status, createdAt])
+  @@index([deletionScheduledA])
+  @@map("users")
+}
+
+model UserPreference {
+  id     String @id @db.Uuid
+  userId String @unique @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  theme             ThemePreference @default(SYSTEM)
+  accentColor       String          @default("#5B5BD6") @db.VarChar(9)
+  defaultViewMode   String          @default("grid") @db.VarChar(10)
+  defaultSort       String          @default("recent") @db.VarChar(16)
+  hapticsEnabled    Boolean         @default(true)
+  reduceMotion      Boolean         @default(false)
+  analyticsOptOut   Boolean         @default(false)
+  screenshotProtect Boolean         @default(true)
+
+  // App-lock policy. The PIN itself is stored ONLY on the device keystore;
+  // the server keeps policy, never the secret.
+  autoLockSeconds     Int     @default(300)
+  lockOnBackground    Boolean @default(true)
+  lockAfterRestart    Boolean @default(true)
+  biometricUnlock     Boolean @default(false)
+  encryptedSyncOptIn  Boolean @default(false)
+
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("user_preferences")
+}
+
+model MfaRecoveryCode {
+  id       String    @id @db.Uuid
+  userId   String    @db.Uuid
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash String
+  usedAt   DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, usedAt])
+  @@map("mfa_recovery_codes")
+}
+
+model PasswordResetToken {
+  id        String    @id @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  requestIp String?   @db.Inet
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model Device {
+  id             String   @id @db.Uuid
+  userId         String   @db.Uuid
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Stable per-install UUID generated on first launch and kept in the keychain.
+  installationId String   @db.Uuid
+  name           String   @db.VarChar(120)
+  model          String?  @db.VarChar(120)
+  platform       Platform
+  osVersion      String?  @db.VarChar(40)
+  appVersion     String?  @db.VarChar(40)
+  pushToken      String?
+  pushProvider   String?  @db.VarChar(10)
+  trusted        Boolean  @default(false)
+
+  firstSeenAt  DateTime  @default(now())
+  lastActiveAt DateTime  @default(now())
+  lastIp       String?   @db.Inet
+  revokedAt    DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions       Session[]
+  activityEvents ActivityEvent[]
+  syncRecords    SyncRecord[]
+
+  @@unique([userId, installationId])
+  @@index([userId, lastActiveAt(sort: Desc)])
+  @@index([pushToken])
+  @@map("devices")
+}
+
+model Session {
+  id       String  @id @db.Uuid
+  userId   String  @db.Uuid
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceId String  @db.Uuid
+  device   Device  @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  /// SHA-256 of the refresh token. The token itself is never stored.
+  refreshTokenHash String  @unique
+  /// All rotations of one login share a familyId. Reuse of a rotated token
+  /// revokes the entire family — stolen-token replay defence.
+  familyId         String  @db.Uuid
+  rotatedFromId    String? @db.Uuid
+
+  ip        String?   @db.Inet
+  userAgent String?   @db.VarChar(400)
+  expiresAt DateTime
+  revokedAt DateTime?
+  revokedReason SessionRevokeReason?
+  lastUsedAt DateTime @default(now())
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, revokedAt])
+  @@index([familyId])
+  @@index([deviceId, revokedAt])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+// ---------------------------------------------------------------------------
+// Service catalog — mirrors docs/02-platform-capabilities.md
+// ---------------------------------------------------------------------------
+
+model Service {
+  id                String            @id @db.Uuid
+  slug              String            @unique @db.VarChar(60)
+  name              String            @db.VarChar(80)
+  category          String            @db.VarChar(40)
+  iconKey           String            @db.VarChar(60)
+  brandColor        String            @db.VarChar(9)
+  baseUrl           String?           @db.VarChar(500)
+  isolationStrategy IsolationStrategy
+  isolationLevel    IsolationLevel
+  /// Required whenever isolationLevel != FULL. Surfaced verbatim in the UI so the
+  /// product can never over-promise. Enforced by a CHECK constraint in migration.
+  limitationNote    String?           @db.VarChar(600)
+  defaultUserAgent  UserAgentMode     @default(DEFAULT)
+  androidPackage    String?           @db.VarChar(160)
+  androidSupported  Boolean           @default(true)
+  iosScheme         String?           @db.VarChar(80)
+  iosSupported      Boolean           @default(true)
+  officialApiDocs   String?           @db.VarChar(500)
+  /// e.g. { "deviceListApi": false, "notificationsApi": false, "oauthScopes": [...] }
+  capabilities      Json              @default("{}")
+  enabled           Boolean           @default(true)
+  sortOrder         Int               @default(100)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  instances AppInstance[]
+
+  @@index([enabled, sortOrder])
+  @@index([category])
+  @@map("services")
+}
+
+// ---------------------------------------------------------------------------
+// Workspace
+// ---------------------------------------------------------------------------
+
+model Space {
+  id        String  @id @db.Uuid
+  userId    String  @db.Uuid
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String  @db.VarChar(60)
+  iconKey   String  @default("folder") @db.VarChar(60)
+  color     String  @default("#5B5BD6") @db.VarChar(9)
+  position  Int     @default(0)
+  isDefault Boolean @default(false)
+  isFavorite Boolean @default(false)
+
+  version   Int       @default(1)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  instances AppInstance[]
+
+  @@index([userId, position])
+  @@index([userId, updatedAt])
+  @@map("spaces")
+}
+
+model AppInstance {
+  id     String @id @db.Uuid
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Exactly one of serviceId / customUrl is set — CHECK constraint in migration.
+  serviceId String?  @db.Uuid
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  customUrl String?  @db.VarChar(2000)
+
+  spaceId String? @db.Uuid
+  space   Space?  @relation(fields: [spaceId], references: [id], onDelete: SetNull)
+
+  label        String  @db.VarChar(80)
+  accountLabel String? @db.VarChar(80)
+  iconKey      String  @default("globe") @db.VarChar(60)
+  accentColor  String  @default("#5B5BD6") @db.VarChar(9)
+
+  /// Opaque on-device storage partition key (`mv_<uuid>`). The server stores it so
+  /// a restored backup can rebind, but never receives what is inside the partition.
+  partitionKey String @unique @db.VarChar(80)
+
+  isFavorite        Boolean @default(false)
+  isArchived        Boolean @default(false)
+  isPrivate         Boolean @default(false)
+  requiresBiometric Boolean @default(false)
+  isHidden          Boolean @default(false)
+
+  position    Int       @default(0)
+  launchCount Int       @default(0)
+  lastUsedAt  DateTime?
+  expiresAt   DateTime?
+
+  version   Int       @default(1)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  settings     InstanceSettings?
+  sessionBlob  EncryptedSessionBlob?
+  shares       SharedInstance[]
+  permissions  InstancePermission[]
+  activity     ActivityEvent[]
+
+  @@index([userId, isArchived, position])
+  @@index([userId, lastUsedAt(sort: Desc)])
+  @@index([userId, updatedAt])
+  @@index([spaceId])
+  @@index([serviceId])
+  @@index([expiresAt])
+  @@map("app_instances")
+}
+
+model InstanceSettings {
+  id         String      @id @db.Uuid
+  instanceId String      @unique @db.Uuid
+  instance   AppInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+
+  userAgentMode          UserAgentMode @default(DEFAULT)
+  customUserAgent        String?       @db.VarChar(500)
+  desktopMode            Boolean       @default(false)
+  javascriptEnabled      Boolean       @default(true)
+  mediaAutoplay          Boolean       @default(false)
+  blockThirdPartyCookies Boolean       @default(false)
+  notificationsEnabled   Boolean       @default(true)
+  clearOnExit            Boolean       @default(false)
+  autoDeleteAfterDays    Int?
+  keepWarm               Boolean       @default(false)
+  zoomLevel              Int           @default(100)
+
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("instance_settings")
+}
+
+/// Opt-in, end-to-end encrypted session vault.
+/// The server stores ciphertext and cannot decrypt it: the key is derived on-device
+/// from the user's vault passphrase (Argon2id + per-user salt) and never transmitted.
+model EncryptedSessionBlob {
+  id         String      @id @db.Uuid
+  instanceId String      @unique @db.Uuid
+  instance   AppInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+
+  ciphertext    Bytes
+  nonce         Bytes
+  algorithm     String @default("xchacha20poly1305") @db.VarChar(40)
+  /// { "kdf": "argon2id", "m": 65536, "t": 3, "p": 4, "saltId": "…" }
+  keyDerivation Json
+  sizeBytes     Int
+  checksum      String @db.VarChar(64)
+
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("encrypted_session_blobs")
+}
+
+// ---------------------------------------------------------------------------
+// Sharing
+// ---------------------------------------------------------------------------
+
+model SharedInstance {
+  id         String      @id @db.Uuid
+  instanceId String      @db.Uuid
+  instance   AppInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+
+  ownerUserId String @db.Uuid
+  owner       User   @relation("ShareOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  recipientUserId String? @db.Uuid
+  recipient       User?   @relation("ShareRecipient", fields: [recipientUserId], references: [id], onDelete: SetNull)
+  recipientEmail  String? @db.Citext
+
+  /// SHA-256 of the single-use invite token. The token is shown to the owner once.
+  tokenHash  String          @unique
+  permission SharePermission @default(USE)
+  status     ShareStatus     @default(PENDING)
+
+  /// When true the owner also shared an E2EE session blob re-wrapped to the
+  /// recipient's device public key. Requires TEAM plan on both sides.
+  includesSession Boolean @default(false)
+  wrappedKey      Bytes?
+
+  expiresAt   DateTime
+  redeemedAt  DateTime?
+  revokedAt   DateTime?
+  maxUses     Int?
+  useCount    Int       @default(0)
+  message     String?   @db.VarChar(300)
+
+  version   Int       @default(1)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  accessLogs  ShareAccessLog[]
+  permissions InstancePermission[]
+
+  @@index([ownerUserId, status])
+  @@index([recipientUserId, status, expiresAt])
+  @@index([recipientEmail, status])
+  @@index([expiresAt, status])
+  @@map("shared_instances")
+}
+
+model InstancePermission {
+  id         String      @id @db.Uuid
+  instanceId String      @db.Uuid
+  instance   AppInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  userId     String      @db.Uuid
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shareId    String?     @db.Uuid
+  share      SharedInstance? @relation(fields: [shareId], references: [id], onDelete: Cascade)
+
+  permission SharePermission
+  expiresAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([instanceId, userId])
+  @@index([userId, expiresAt])
+  @@map("instance_permissions")
+}
+
+model ShareAccessLog {
+  id      String         @id @db.Uuid
+  shareId String         @db.Uuid
+  share   SharedInstance @relation(fields: [shareId], references: [id], onDelete: Cascade)
+
+  actorUserId String? @db.Uuid
+  action      String  @db.VarChar(40)
+  ip          String? @db.Inet
+  userAgent   String? @db.VarChar(400)
+  metadata    Json    @default("{}")
+
+  createdAt DateTime @default(now())
+
+  @@index([shareId, createdAt(sort: Desc)])
+  @@map("share_access_logs")
+}
+
+// ---------------------------------------------------------------------------
+// Sync / backup
+// ---------------------------------------------------------------------------
+
+model SyncRecord {
+  id       String  @id @db.Uuid
+  userId   String  @db.Uuid
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceId String  @db.Uuid
+  device   Device  @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  cursor          DateTime
+  lastPullAt      DateTime?
+  lastPushAt      DateTime?
+  pendingConflicts Int      @default(0)
+  /// [{ entity, id, resolution, serverVersion, clientVersion, at }]
+  conflictLedger  Json      @default("[]")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, deviceId])
+  @@index([userId, updatedAt])
+  @@map("sync_records")
+}
+
+model Backup {
+  id     String @id @db.Uuid
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type   BackupType   @default(MANUAL)
+  status BackupStatus @default(PENDING)
+
+  /// S3 object key. The object is ciphertext encrypted on the device before upload.
+  storageKey String? @db.VarChar(400)
+  sizeBytes  Int     @default(0)
+  checksum   String? @db.VarChar(64)
+  encryptedWith String @default("aes-256-gcm") @db.VarChar(40)
+  /// { "spaces": 6, "instances": 24, "settings": 24 }
+  itemCounts Json    @default("{}")
+  appVersion String? @db.VarChar(40)
+  deviceId   String? @db.Uuid
+  error      String? @db.VarChar(500)
+
+  completedAt DateTime?
+  expiresAt   DateTime?
+  restoredAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, expiresAt])
+  @@map("backups")
+}
+
+// ---------------------------------------------------------------------------
+// Subscriptions
+// ---------------------------------------------------------------------------
+
+model Subscription {
+  id     String @id @db.Uuid
+  userId String @unique @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  plan   SubscriptionPlan   @default(FREE)
+  status SubscriptionStatus @default(ACTIVE)
+  store  PurchaseStore      @default(MANUAL)
+
+  productId             String?   @db.VarChar(120)
+  originalTransactionId String?   @unique @db.VarChar(160)
+  latestReceiptHash     String?   @db.VarChar(64)
+  currentPeriodStart    DateTime?
+  currentPeriodEnd      DateTime?
+  cancelAtPeriodEnd     Boolean   @default(false)
+  trialEndsAt           DateTime?
+  gracePeriodEndsAt     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([plan, status])
+  @@index([currentPeriodEnd])
+  @@map("subscriptions")
+}
+
+/// Server-driven entitlements. Limits are changed here, never shipped in the app,
+/// so pricing/packaging can move without an app-store release.
+model PlanLimit {
+  id   String           @id @db.Uuid
+  plan SubscriptionPlan @unique
+
+  maxInstances Int /// -1 = unlimited
+  maxSpaces    Int
+  maxDevices   Int
+  maxBackups   Int
+  maxShares    Int
+
+  syncEnabled                 Boolean @default(false)
+  sharingEnabled              Boolean @default(false)
+  backupEnabled               Boolean @default(false)
+  customServicesEnabled       Boolean @default(false)
+  encryptedSessionSyncEnabled Boolean @default(false)
+  prioritySupport             Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("plan_limits")
+}
+
+// ---------------------------------------------------------------------------
+// Notifications / activity / audit
+// ---------------------------------------------------------------------------
+
+model Notification {
+  id     String @id @db.Uuid
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  category NotificationCategory
+  type     String               @db.VarChar(60)
+  title    String               @db.VarChar(140)
+  body     String               @db.VarChar(500)
+  data     Json                 @default("{}")
+  deepLink String?              @db.VarChar(300)
+
+  readAt      DateTime?
+  deliveredAt DateTime?
+  pushSentAt  DateTime?
+  pushError   String?   @db.VarChar(300)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, readAt, createdAt(sort: Desc)])
+  @@index([userId, category])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  id     String @id @db.Uuid
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  category    NotificationCategory
+  pushEnabled Boolean              @default(true)
+  inAppEnabled Boolean             @default(true)
+  emailEnabled Boolean             @default(false)
+  /// Quiet hours in the user's local timezone, minutes from midnight.
+  quietFromMinute Int?
+  quietToMinute   Int?
+  timezone        String @default("UTC") @db.VarChar(60)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, category])
+  @@map("notification_preferences")
+}
+
+model ActivityEvent {
+  id     String @id @db.Uuid
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  category ActivityCategory
+  type     String           @db.VarChar(60)
+  severity ActivitySeverity @default(INFO)
+  title    String           @db.VarChar(160)
+  description String?       @db.VarChar(500)
+
+  instanceId String?      @db.Uuid
+  instance   AppInstance? @relation(fields: [instanceId], references: [id], onDelete: SetNull)
+  deviceId   String?      @db.Uuid
+  device     Device?      @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  /// Never contains URLs visited inside an instance, page titles or WebView content.
+  metadata Json    @default("{}")
+  ip       String? @db.Inet
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, category, createdAt(sort: Desc)])
+  @@index([userId, severity, createdAt(sort: Desc)])
+  @@index([instanceId])
+  @@map("activity_events")
+}
+
+/// Append-only, hash-chained security record. The application DB role is granted
+/// INSERT/SELECT only (see migration), so history cannot be rewritten in place.
+model AuditLog {
+  id          String  @id @db.Uuid
+  actorUserId String? @db.Uuid
+  actor       User?   @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  action     String  @db.VarChar(80)
+  resource   String  @db.VarChar(60)
+  resourceId String? @db.Uuid
+  ip         String? @db.Inet
+  userAgent  String? @db.VarChar(400)
+  metadata   Json    @default("{}")
+
+  /// hash = SHA256(prevHash ‖ canonical(row)) — tamper-evident chain.
+  hashPrev String? @db.VarChar(64)
+  hash     String  @db.VarChar(64)
+  sequence BigInt
+
+  createdAt DateTime @default(now())
+
+  @@unique([sequence])
+  @@index([actorUserId, createdAt(sort: Desc)])
+  @@index([resource, resourceId])
+  @@index([action, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+model IdempotencyKey {
+  id           String   @id @db.Uuid
+  key          String   @db.VarChar(120)
+  userId       String   @db.Uuid
+  endpoint     String   @db.VarChar(160)
+  requestHash  String   @db.VarChar(64)
+  statusCode   Int
+  responseBody Json
+  expiresAt    DateTime
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, key, endpoint])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}

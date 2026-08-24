@@ -1,0 +1,895 @@
+# Build MultiVault — Universal Multi-Account Manager
+
+Act as a senior product architect, UI/UX designer, React Native engineer, backend engineer and security engineer. Build a **production-ready mobile-only application called MultiVault**.
+
+MultiVault is an original multi-account workspace that allows users to organize, launch and manage multiple independent account instances for supported apps and web services from one professional mobile application.
+
+**Do not reference, copy, clone, or reproduce any existing product's branding, source code, proprietary assets, screenshots, exact UI, or visual identity. Create a completely original product and design.**
+
+---
+
+# 1. TECH STACK
+
+## Mobile
+
+* React Native CLI
+* TypeScript
+* React Navigation
+* TanStack Query
+* Zustand
+* React Native Reanimated
+* React Native SVG
+* MMKV/Secure Storage where appropriate
+* Firebase Cloud Messaging
+
+## Backend
+
+* NestJS + TypeScript
+* PostgreSQL
+* Redis
+* REST API
+* WebSockets where useful
+* Background jobs/queues
+
+## Infrastructure
+
+* AWS
+* HTTPS
+* Secure secrets management
+* Database backups
+* Monitoring and error tracking
+
+Use clean, modular, reusable and scalable architecture.
+
+---
+
+# 2. CORE PRODUCT
+
+The main purpose is to allow users to keep multiple independent accounts for the same service.
+
+Example:
+
+WhatsApp
+
+* Personal
+* Work
+* Client
+
+Instagram
+
+* Personal
+* Business
+* Client
+
+Gmail
+
+* Personal
+* Work
+
+Each supported instance should maintain its own supported:
+
+* Cookies
+* Local storage
+* Session data
+* Authentication state
+* Cache
+* Preferences
+
+Logging into one instance must not automatically log the user into another instance unless explicitly supported and enabled.
+
+---
+
+# 3. PLATFORM SUPPORT
+
+Create a reusable integration architecture for services such as:
+
+* WhatsApp
+* Facebook
+* Instagram
+* TikTok
+* Gmail/Google
+* YouTube
+* X
+* LinkedIn
+* Other services in the future
+
+However, **do not assume that every platform can technically be cloned or isolated**.
+
+Before implementing each integration:
+
+* Verify official platform capabilities
+* Respect Android/iOS sandbox restrictions
+* Use official APIs/SDKs where required
+* Never request third-party passwords
+* Never bypass MFA
+* Never bypass platform security
+* Never use root/exploits
+* Never scrape private application data
+* Never circumvent API restrictions
+
+Where native application cloning is not technically or legally possible, provide the closest legitimate alternative using supported WebView/web-app functionality or official APIs.
+
+---
+
+# 4. ANDROID ARCHITECTURE
+
+Android should provide the strongest possible multi-instance experience using legitimate platform-supported mechanisms.
+
+Investigate and implement appropriate isolation strategies for:
+
+* Independent app/web sessions
+* Separate storage
+* Separate cookies
+* Separate local storage
+* Independent authentication state
+* Independent cache
+* Multiple supported instances
+
+Do not require root access.
+
+Do not access private data belonging to other installed applications.
+
+Do not attempt to bypass Android application sandboxing.
+
+If true cloning of a particular third-party app is not possible, clearly mark it unsupported and provide an alternative.
+
+---
+
+# 5. iOS ARCHITECTURE
+
+Do not assume iOS allows arbitrary cloning of installed third-party applications.
+
+For iOS, implement supported alternatives such as:
+
+* Isolated WebView instances
+* Independent website sessions
+* Separate cookies/storage
+* Custom web services
+* Home-screen shortcuts where appropriate
+* Independent account sessions
+
+Clearly separate Android-specific functionality from iOS-supported functionality.
+
+---
+
+# 6. MAIN DASHBOARD
+
+Create a premium dashboard showing all instances.
+
+Each card should display:
+
+* Service icon
+* Instance name
+* Account label
+* Last used
+* Category/Space
+* Favorite status
+* Connection/session status
+* Quick launch
+
+Provide:
+
+* Grid view
+* List view
+* Search
+* Sorting
+* Filtering
+* Favorites
+* Recent instances
+* Categories/Spaces
+
+Example:
+
+**My Accounts**
+
+WhatsApp
+
+* Personal
+* Work
+* Client
+
+Instagram
+
+* Personal
+* Business
+
+Gmail
+
+* Personal
+* Work
+
+---
+
+# 7. CREATE INSTANCE
+
+Create a smooth flow:
+
+Select Service
+→ Enter Instance Name
+→ Select Icon
+→ Select Space
+→ Configure instance
+→ Create
+
+Allow users to:
+
+* Create instance
+* Duplicate instance
+* Rename
+* Change icon
+* Move to another Space
+* Favorite
+* Archive
+* Delete
+
+Ask for confirmation before destructive operations.
+
+---
+
+# 8. WEB SERVICE / CUSTOM SERVICE
+
+Allow users to add any supported website manually.
+
+Example:
+
+* Website URL
+* Service name
+* Custom icon
+* Category/Space
+
+Create an isolated WebView/browser instance with independent:
+
+* Cookies
+* LocalStorage
+* SessionStorage
+* Cache
+* Login session
+
+Example:
+
+Client Instagram
+Personal Instagram
+Business Instagram
+
+Each must remain independently authenticated where technically supported.
+
+---
+
+# 9. FAST ACCOUNT SWITCHING
+
+Create a fast instance launcher.
+
+Users should be able to switch between:
+
+Personal
+→ Work
+→ Client
+
+without repeatedly navigating through settings.
+
+Add:
+
+* Recent instances
+* Favorites
+* Quick actions
+* Swipe actions
+* Long press menu
+* Search
+
+Optimize launch speed and memory usage.
+
+---
+
+# 10. SPACES
+
+Create a powerful organization system.
+
+Default Spaces:
+
+* Personal
+* Work
+* Clients
+* Social
+* Finance
+* Study
+
+Users can:
+
+* Create Space
+* Rename Space
+* Delete Space
+* Change icon
+* Reorder Spaces
+* Move instances
+* Set favorite Space
+
+---
+
+# 11. SEARCH
+
+Create global instant search for:
+
+* Services
+* Instances
+* Account labels
+* Spaces
+
+Support:
+
+* Partial matching
+* Recent searches
+* Fast filtering
+
+---
+
+# 12. SECURITY
+
+Create a dedicated Security Center.
+
+Features:
+
+* App PIN
+* Fingerprint
+* Face ID
+* Biometric unlock
+* Automatic app lock
+* Secure local storage
+* Encrypted sensitive data
+* Session protection
+* Screenshot protection where appropriate
+* Secure logout
+* Device/session management for the MultiVault account itself
+
+Allow:
+
+* Auto-lock after inactivity
+* Lock on app background
+* Lock after device restart
+
+Never store third-party passwords in plaintext.
+
+---
+
+# 13. INSTANCE PRIVACY
+
+Each instance should have independent privacy controls.
+
+Allow users to:
+
+* Lock an instance
+* Hide an instance
+* Require biometric authentication
+* Mark as private
+* Archive
+* Automatically delete temporary instances
+
+Create an optional temporary/private instance mode with clear explanation of exactly what data will be removed.
+
+Do not falsely promise complete deletion of data that the operating system or third-party service controls.
+
+---
+
+# 14. DEVICE & SESSION MANAGEMENT
+
+Create device management for the **MultiVault account itself**.
+
+Show:
+
+* Device name
+* Device model
+* Platform
+* OS version
+* App version
+* First seen
+* Last active
+* Current session
+* IP information where appropriate
+
+Allow:
+
+* Logout selected device
+* Logout all other devices
+* Revoke session
+* View recent sessions
+
+For third-party services, only show device/session information when their official APIs provide it.
+
+Never fake third-party login/device data.
+
+If unavailable, provide the official security-management route when possible.
+
+---
+
+# 15. ACTIVITY CENTER
+
+Create a centralized activity timeline.
+
+Track MultiVault events such as:
+
+* Login
+* Logout
+* New device
+* Instance created
+* Instance deleted
+* Instance launched
+* Instance shared
+* Backup
+* Restore
+* Sync
+* Security changes
+* Subscription changes
+* Errors
+
+For third-party services, only display events officially available through their APIs/webhooks.
+
+Provide:
+
+* Search
+* Platform filter
+* Event filter
+* Date filter
+
+---
+
+# 16. CROSS-DEVICE SYNC
+
+Users should be able to sign into MultiVault on multiple devices.
+
+Synchronize:
+
+* Instance metadata
+* Names
+* Icons
+* Spaces
+* Favorites
+* Settings
+* Preferences
+
+Sensitive session/cookie data should **not** be synchronized by default.
+
+If secure session synchronization is technically implemented:
+
+* Encrypt before upload
+* Use strong key management
+* Require explicit user consent
+* Protect with end-to-end encryption where appropriate
+* Never expose raw credentials
+
+---
+
+# 17. BACKUP & RESTORE
+
+Allow users to backup:
+
+* Instance configuration
+* Spaces
+* Favorites
+* Settings
+
+Provide:
+
+* Manual backup
+* Automatic backup
+* Restore
+* Backup status
+* Backup history
+
+Sensitive data must be encrypted.
+
+---
+
+# 18. SECURE SHARING
+
+Allow users to share supported instances/configurations with another MultiVault user.
+
+Sharing must use:
+
+* Temporary access
+* Expiration time
+* Permission level
+* Revocation
+* Access history
+
+Example:
+
+Share:
+Client Workspace
+
+Permission:
+Use
+
+Expires:
+24 hours
+
+Never expose the original third-party password.
+
+---
+
+# 19. NOTIFICATIONS
+
+Use Firebase Cloud Messaging.
+
+Notify users about:
+
+* New MultiVault login
+* New device
+* Session revoked
+* Shared instance
+* Share expiration
+* Sync failure
+* Backup completion
+* Restore completion
+* Security events
+* Reauthentication requirements
+
+Allow notification preferences.
+
+---
+
+# 20. SUBSCRIPTIONS
+
+Prepare the architecture for:
+
+### Free
+
+* Limited instances
+* Local storage
+* Basic features
+
+### Pro
+
+* More/unlimited instances
+* Cross-device synchronization
+* Custom services
+* Advanced security
+* Backup
+* Additional features
+
+### Team
+
+* Instance sharing
+* Shared workspaces
+* Multiple users
+* Access control
+
+Keep subscription limits configurable from the backend.
+
+Use official Apple/Google in-app purchase mechanisms where required.
+
+---
+
+# 21. PROFILE & SETTINGS
+
+Create:
+
+* Profile
+* Security
+* Devices
+* Notifications
+* Appearance
+* Language
+* Storage
+* Backup
+* Sync
+* Subscription
+* Privacy
+* Help
+* Feedback
+* About
+* Terms
+* Privacy Policy
+
+Support:
+
+* Light mode
+* Dark mode
+* System theme
+
+---
+
+# 22. UI/UX DESIGN
+
+Create an original premium design.
+
+The application should feel like a polished commercial security/productivity product.
+
+Design:
+
+* Professional onboarding
+* Premium dashboard
+* Modern account cards
+* Beautiful service icons
+* Security score
+* Device cards
+* Activity timeline
+* Bottom sheets
+* Context menus
+* Smooth transitions
+* Haptic feedback
+* Skeleton loading
+* Empty states
+* Error states
+* Offline states
+* Confirmation dialogs
+
+Use a consistent design system for:
+
+* Colors
+* Typography
+* Spacing
+* Border radius
+* Shadows
+* Icons
+* Buttons
+* Inputs
+* Cards
+* Modals
+
+Do not hardcode styles repeatedly.
+
+Use centralized theme files and reusable components.
+
+---
+
+# 23. DATABASE
+
+Design a normalized PostgreSQL schema for:
+
+* users
+* devices
+* sessions
+* services
+* app_instances
+* instance_settings
+* spaces
+* shared_instances
+* instance_permissions
+* sync_records
+* backups
+* subscriptions
+* notifications
+* activity_events
+* audit_logs
+
+Use:
+
+* Proper indexes
+* Foreign keys
+* Constraints
+* Transactions
+* Soft deletion where appropriate
+
+---
+
+# 24. BACKEND
+
+NestJS backend must handle:
+
+* Authentication
+* User management
+* Device registration
+* Session management
+* Instance metadata
+* Spaces
+* Sync
+* Sharing
+* Notifications
+* Subscription state
+* Background jobs
+* Audit logs
+* Platform integrations
+
+Use Redis for:
+
+* Caching
+* Queues
+* Background jobs
+* Rate limiting
+* Temporary session data where appropriate
+
+---
+
+# 25. SECURITY REQUIREMENTS
+
+Implement production-grade security:
+
+* OAuth/OIDC where applicable
+* Secure authentication
+* MFA for MultiVault accounts
+* Strong session management
+* Encryption at rest
+* Encryption in transit
+* Secure token handling
+* Rate limiting
+* Input validation
+* Secure webhook verification
+* Secret management
+* Least-privilege permissions
+* Audit logging
+* Secure database authorization
+* Token expiration/rotation
+* Protection against unauthorized session manipulation
+
+Never expose backend secrets to React Native.
+
+---
+
+# 26. OFFLINE & ERROR HANDLING
+
+The application should gracefully handle:
+
+* No internet
+* Slow network
+* API timeout
+* Service unavailable
+* Expired authorization
+* Sync conflict
+* Failed backup
+* Failed restore
+* WebView failure
+* Instance crash
+
+Provide:
+
+* Retry
+* Offline indicators
+* Clear error messages
+* Recovery actions
+
+---
+
+# 27. PERFORMANCE
+
+Optimize for:
+
+* Fast startup
+* Fast instance launch
+* Low memory usage
+* Low battery usage
+* Smooth animations
+* Efficient database queries
+* Efficient synchronization
+* Background processing
+* Large numbers of instances
+
+Do not keep unnecessary WebViews/instances active in memory.
+
+---
+
+# 28. TESTING
+
+Test on real devices.
+
+### Android
+
+Test different manufacturers and Android versions.
+
+### iOS
+
+Test supported iOS versions and devices.
+
+Test:
+
+* Login
+* Logout
+* Multiple instances
+* Session persistence
+* Instance switching
+* Storage isolation
+* Backup/restore
+* Sync
+* Sharing
+* Biometric authentication
+* Offline mode
+* Network switching
+* Low-memory situations
+* App background/foreground
+* Notifications
+* Subscription flows
+* Security scenarios
+
+Fix crashes, race conditions, memory leaks and synchronization problems.
+
+---
+
+# 29. PROJECT STRUCTURE
+
+Use a scalable feature-based architecture.
+
+Keep separate:
+
+* Authentication
+* Dashboard
+* Instances
+* Spaces
+* Search
+* Security
+* Devices
+* Activity
+* Sharing
+* Sync
+* Backup
+* Notifications
+* Subscription
+* Settings
+
+Create reusable components, hooks, services, API clients, types and utilities.
+
+Centralize:
+
+* Theme
+* Colors
+* Typography
+* Spacing
+* API configuration
+* Environment variables
+
+---
+
+# 30. DEVELOPMENT PROCESS
+
+Before coding:
+
+1. Analyze requirements.
+2. Inspect the existing project.
+3. Create the complete architecture.
+4. Create screen flow.
+5. Create database schema.
+6. Define API contracts.
+7. Define security architecture.
+8. Define Android capabilities.
+9. Define iOS capabilities.
+10. Define platform limitations.
+
+Then implement in phases:
+
+1. Project foundation
+2. Design system
+3. Authentication
+4. Onboarding
+5. Dashboard
+6. Spaces
+7. Instance management
+8. Web/custom service instances
+9. Fast account switching
+10. Security Center
+11. Device/session management
+12. Activity Center
+13. Sync
+14. Backup/restore
+15. Sharing
+16. Notifications
+17. Subscriptions
+18. Platform integrations
+19. Testing
+20. Production optimization
+
+At every stage, test the implementation before moving to the next stage.
+
+---
+
+# FINAL QUALITY STANDARD
+
+Work as a senior engineer, not as a prototype developer.
+
+The final application must be:
+
+* Production-ready
+* Secure
+* Fast
+* Scalable
+* Maintainable
+* Modular
+* Professionally designed
+* Original
+* Well documented
+* Tested on real devices
+
+Do not fake unsupported platform functionality.
+
+Do not bypass platform security.
+
+Do not collect third-party passwords.
+
+
+The final result should be a unique commercial product named **MultiVault**, with its own identity, architecture and UI.

@@ -1,0 +1,37 @@
+# Local development dependencies. The API itself runs on the host via
+# `npm run start:dev` so hot reload stays fast.
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: multivault-postgres
+    environment:
+      POSTGRES_USER: multivault
+      POSTGRES_PASSWORD: multivault
+      POSTGRES_DB: multivault
+    ports:
+      - '5432:5432'
+    volumes:
+      - multivault-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U multivault -d multivault']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: multivault-redis
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - '6379:6379'
+    volumes:
+      - multivault-redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  multivault-pgdata:
+  multivault-redisdata:

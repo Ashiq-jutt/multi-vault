@@ -1,0 +1,155 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+  :root { --f: -apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  html, body { margin:0; padding:0; }
+  body {
+    width:393px; height:852px; overflow:hidden; position:relative;
+    background:#F8F9FC; color:#191C2A; font-family:var(--f);
+  }
+  .ic { display:block; flex:none; }
+  .avatar { display:flex; align-items:center; justify-content:center; flex:none; }
+  .row { display:flex; align-items:center; }
+  .col { display:flex; flex-direction:column; }
+  .flex { flex:1; min-width:0; }
+  .clip { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  /* type scale — typography.ts */
+  .t-displayLarge { font:700 34px/41px var(--f); letter-spacing:-0.6px; }
+  .t-display      { font:700 28px/34px var(--f); letter-spacing:-0.4px; }
+  .t-title        { font:600 22px/28px var(--f); letter-spacing:-0.3px; }
+  .t-heading      { font:600 18px/24px var(--f); letter-spacing:-0.2px; }
+  .t-subheading   { font:500 16px/22px var(--f); }
+  .t-body         { font:400 16px/24px var(--f); }
+  .t-bodySmall    { font:400 14px/20px var(--f); }
+  .t-label        { font:500 14px/18px var(--f); }
+  .t-caption      { font:400 12px/16px var(--f); }
+  .t-overline     { font:600 11px/14px var(--f); letter-spacing:0.8px; text-transform:uppercase; }
+  .t-button       { font:600 16px/20px var(--f); letter-spacing:-0.1px; }
+  .t-mono         { font:400 13px/18px Menlo, monospace; }
+
+  .sec  { color:#545A72; }
+  .ter  { color:#9DA2B8; }
+
+  .card {
+    background:#FFFFFF; border:1px solid #E3E5EE; border-radius:16px; padding:16px;
+    box-shadow:0 1px 3px rgba(25, 28, 42, 0.12);
+  }
+  .badge {
+    display:inline-flex; align-items:center; border-radius:999px; padding:4px 8px;
+    font:400 12px/16px var(--f); white-space:nowrap;
+  }
+  .chip {
+    display:inline-flex; align-items:center; border-radius:999px; padding:8px 12px;
+    border:1px solid #E3E5EE; background:#FFFFFF; font:500 14px/18px var(--f); flex:none;
+  }
+  .chip .n { margin-left:6px; padding:0 6px; min-width:20px; text-align:center; border-radius:999px;
+    background:#F1F2F7; color:#545A72; font:400 12px/16px var(--f); }
+  .iconbtn { width:40px; height:40px; border-radius:20px; background:#FFFFFF;
+    display:flex; align-items:center; justify-content:center; flex:none; border:1px solid #E3E5EE; }
+  .seg { display:flex; background:#F1F2F7; border-radius:12px; padding:4px; }
+  .seg > div { flex:1; text-align:center; padding:7px 0; border-radius:9px; font:500 14px/18px var(--f);
+    color:#545A72; }
+  .seg > div.on { background:#FFFFFF; color:#191C2A; box-shadow:0 1px 3px rgba(25, 28, 42, 0.12); }
+  .switch { width:48px; height:29px; border-radius:999px; position:relative; flex:none; }
+  .switch i { position:absolute; top:2.5px; width:24px; height:24px; border-radius:12px; background:#fff;
+    box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .btn { display:flex; align-items:center; justify-content:center; gap:8px; border-radius:12px;
+    font:600 16px/20px var(--f); letter-spacing:-0.1px; }
+  .btn-lg { padding:16px 24px; min-height:52px; }
+  .btn-md { padding:12px 20px; min-height:44px; }
+  .listrow { display:flex; align-items:center; gap:12px; padding:12px 16px; min-height:44px; }
+  .divider { height:1px; background:#F1F2F7; margin-left:60px; }
+
+  .statusbar { position:absolute; top:0; left:0; right:0; height:59px; display:flex; align-items:flex-end;
+    justify-content:space-between; padding:0 24px 8px; z-index:20; pointer-events:none; }
+  .sb-time { font:600 17px/22px var(--f); letter-spacing:-0.2px; padding-left:8px; }
+  .sb-right { display:flex; align-items:center; gap:6px; }
+  .home-ind { position:absolute; left:0; right:0; bottom:0; height:34px; display:flex; align-items:center;
+    justify-content:center; z-index:30; pointer-events:none; }
+  .home-ind > div { width:139px; height:5px; border-radius:3px; opacity:.35; }
+
+  .tabbar { position:absolute; left:0; right:0; bottom:0; height:90px; padding:6px 0 34px;
+    display:flex; align-items:flex-start; z-index:15; }
+  .tabbar .tab { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px;
+    font:400 12px/16px var(--f); }
+  .tabbar .tab.mr { margin-right:36px; }
+  .tabbar .tab.ml { margin-left:36px; }
+  .tabbar .fab { position:absolute; left:50%; transform:translateX(-50%); bottom:48px;
+    width:54px; height:54px; border-radius:27px; display:flex; align-items:center; justify-content:center; }
+
+  .content { position:absolute; top:59px; left:0; right:0; bottom:0; }
+  .pad { padding:0 16px; }
+  .sheet { position:absolute; left:0; right:0; bottom:0; background:#FFFFFF;
+    border-radius:28px 28px 0 0; padding:8px 0 34px; z-index:25; box-shadow:0 -12px 28px rgba(25, 28, 42, 0.12); }
+  .grabber { width:36px; height:4px; border-radius:2px; background:#CBCEDD; margin:6px auto 12px; }
+  .scrim { position:absolute; inset:0; background:rgba(14, 16, 26, 0.45); z-index:24; }
+</style></head><body>
+<div class="statusbar" style="color:#191C2A">
+    <span class="sb-time">9:41</span>
+    <span class="sb-right">
+      <svg width="18" height="12" viewBox="0 0 18 12"><g fill="#191C2A">
+        <rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/>
+        <rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></g></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><g fill="none" stroke="#191C2A" stroke-width="1.6" stroke-linecap="round">
+        <path d="M1 4.2a10 10 0 0 1 14 0"/><path d="M3.6 7a6.5 6.5 0 0 1 8.8 0"/></g>
+        <path d="M8 11.4 6.4 9.6a2.3 2.3 0 0 1 3.2 0z" fill="#191C2A"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12">
+        <rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="#191C2A" stroke-opacity="0.4"/>
+        <rect x="2" y="2" width="15" height="8" rx="2" fill="#191C2A"/>
+        <path d="M23 4.2v3.6a2 2 0 0 0 0-3.6z" fill="#191C2A" fill-opacity="0.4"/></svg>
+    </span>
+  </div>
+
+<div class="content pad" style="padding-top:8px;overflow:hidden">
+  <div class="row" style="gap:6px;color:#5B5BD6"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5" fill="none" opacity="1" stroke="#5B5BD6" stroke-width="2.8800000000000003" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 19l-7-7 7-7" fill="none" opacity="1" stroke="#5B5BD6" stroke-width="2.8800000000000003" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="t-button" style="font-size:14px">Back</span></div>
+  <div class="t-display" style="margin-top:12px">Subscription</div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="row">
+      <div class="flex col">
+        <span class="t-overline ter">Current plan</span>
+        <span class="t-title" style="margin-top:2px">PRO</span>
+      </div>
+      <span class="badge" style="background:#D1FAE5;color:#059669">Active</span>
+    </div>
+    <div class="t-bodySmall sec" style="margin-top:8px">For anyone juggling more than a couple of accounts.</div>
+    <div class="t-caption ter" style="margin-top:12px">Renews 18 September 2026 · €4.99 / month</div>
+  </div>
+
+  <div class="t-overline ter" style="margin-top:20px;margin-bottom:8px">Usage</div>
+  <div class="card">
+    
+      <div style="">
+        <div class="row"><span class="t-bodySmall flex">Instances</span><span class="t-caption sec">15 of Unlimited</span></div>
+        <div style="height:6px;border-radius:3px;background:#F1F2F7;overflow:hidden;margin-top:6px">
+    <div style="width:30%;height:100%;border-radius:3px;background:#5B5BD6"></div></div>
+      </div>
+      <div style="margin-top:14px">
+        <div class="row"><span class="t-bodySmall flex">Spaces</span><span class="t-caption sec">5 of Unlimited</span></div>
+        <div style="height:6px;border-radius:3px;background:#F1F2F7;overflow:hidden;margin-top:6px">
+    <div style="width:20%;height:100%;border-radius:3px;background:#3B82F6"></div></div>
+      </div>
+      <div style="margin-top:14px">
+        <div class="row"><span class="t-bodySmall flex">Devices</span><span class="t-caption sec">3 of 10</span></div>
+        <div style="height:6px;border-radius:3px;background:#F1F2F7;overflow:hidden;margin-top:6px">
+    <div style="width:30%;height:100%;border-radius:3px;background:#059669"></div></div>
+      </div>
+  </div>
+
+  <div class="t-overline ter" style="margin-top:20px;margin-bottom:8px">Included in Pro</div>
+  <div class="card">
+    
+      <div class="row" style="gap:10px;"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3.6-7.2" fill="none" opacity="1" stroke="#059669" stroke-width="2.8800000000000003" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 11.5l3 3L21 5" fill="none" opacity="1" stroke="#059669" stroke-width="2.8800000000000003" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="t-bodySmall">Unlimited instances and spaces</span></div>
+      <div class="row" style="gap:10px;margin-top:10px"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3.6-7.2" fill="none" opacity="1" stroke="#059669" stroke-width="2.8800000000000003" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 11.5l3 3L21 5" fill="none" opacity="1" stroke="#059669" stroke-width="2.8800000000000003" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="t-bodySmall">Custom web services</span></div>
+      <div class="row" style="gap:10px;margin-top:10px"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3.6-7.2" fill="none" opacity="1" stroke="#059669" stroke-width="2.8800000000000003" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 11.5l3 3L21 5" fill="none" opacity="1" stroke="#059669" stroke-width="2.8800000000000003" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="t-bodySmall">Cross-device sync</span></div>
+      <div class="row" style="gap:10px;margin-top:10px"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3.6-7.2" fill="none" opacity="1" stroke="#059669" stroke-width="2.8800000000000003" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 11.5l3 3L21 5" fill="none" opacity="1" stroke="#059669" stroke-width="2.8800000000000003" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="t-bodySmall">Encrypted backup and restore</span></div>
+      <div class="row" style="gap:10px;margin-top:10px"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3.6-7.2" fill="none" opacity="1" stroke="#059669" stroke-width="2.8800000000000003" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 11.5l3 3L21 5" fill="none" opacity="1" stroke="#059669" stroke-width="2.8800000000000003" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="t-bodySmall">End-to-end encrypted session sync</span></div>
+  </div>
+
+  <div class="card row" style="margin-top:12px;align-items:flex-start">
+    <svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" fill="none" opacity="1" stroke="#9DA2B8" stroke-width="2.8800000000000003" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 11v5M12 7.5h.01" fill="none" opacity="1" stroke="#9DA2B8" stroke-width="2.8800000000000003" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="t-caption sec" style="flex:1;margin-left:8px">Billing is handled by the App Store. Cancel any time from your Apple ID settings — your instances stay on this device.</span>
+  </div>
+</div>
+<div class="home-ind"><div style="background:#191C2A"></div></div>
+</body></html>

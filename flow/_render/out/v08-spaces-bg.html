@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+  :root { --f: -apple-system, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  * { box-sizing: border-box; margin: 0; -webkit-font-smoothing: antialiased; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(980px 560px at 78% -10%, rgba(112,112,217,0.20), transparent 62%),
+      radial-gradient(700px 460px at 2% 108%, rgba(251,191,36,0.09), transparent 60%),
+      #0B0D16;
+    color: #F8F9FC; font-family: var(--f); position: relative;
+  }
+  .grid-bg { position:absolute; inset:0;
+    background-image:linear-gradient(#252941 1px, transparent 1px), linear-gradient(90deg, #252941 1px, transparent 1px);
+    background-size:64px 64px; opacity:.20;
+    mask-image:radial-gradient(880px 640px at 42% 48%, #000 28%, transparent 76%); }
+  .col { display:flex; flex-direction:column; }
+  .row { display:flex; align-items:center; }
+
+  .copy { position:absolute; left:126px; top:0; height:1080px; width:1010px;
+    display:flex; flex-direction:column; justify-content:center; gap:22px; }
+  .step { display:inline-flex; align-items:center; gap:10px; align-self:flex-start;
+    padding:9px 17px; border-radius:999px; background:rgba(112,112,217,.14);
+    border:1px solid rgba(112,112,217,.34); color:#7070D9;
+    font:600 17px/1 var(--f); letter-spacing:.10em; text-transform:uppercase; }
+  h1 { font:700 84px/1.02 var(--f); letter-spacing:-2.6px; }
+  h2 { font:700 62px/1.06 var(--f); letter-spacing:-1.8px; }
+  .sub { font:400 29px/1.45 var(--f); color:#9DA2B8; max-width:860px; }
+
+  .phone { position:absolute; left:1240px; top:137px; width:372px;
+    border-radius:52px; padding:11px;
+    background:linear-gradient(160deg, #33384f, #171a29 45%, #2b3049);
+    box-shadow: 0 50px 110px rgba(0,0,0,.66), 0 0 0 1px rgba(255,255,255,.06); }
+  .phone > img { display:block; width:100%; border-radius:42px; }
+  .phone::after { content:''; position:absolute; inset:11px; border-radius:42px;
+    pointer-events:none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+
+  .brand { position:absolute; left:126px; bottom:64px; display:flex; align-items:center;
+    gap:12px; color:#F8F9FC; font:700 24px/1 var(--f); letter-spacing:-.3px; }
+  .chips { display:flex; flex-wrap:wrap; gap:12px; max-width:900px; }
+  .chip { padding:11px 19px; border-radius:999px; border:1px solid #252941;
+    background:rgba(255,255,255,.03); color:#9DA2B8; font:500 21px/1 var(--f); }
+.copy, .brand { display:none !important; }</style></head><body>
+<div class="grid-bg"></div>
+  <div class="copy">
+    <span class="step">07 — Organising</span>
+    <h2>Spaces keep work apart</h2>
+    <div class="sub">Personal, Work, Clients — create, recolour, reorder, move.</div>
+  </div>
+  <div class="phone"><img src="../../screenshots/05-spaces.png"></div><div class="brand">
+  <span style="width:40px;height:40px;border-radius:12px;background:rgba(112, 112, 217, 0.16);
+    border:1px solid rgba(112, 112, 217, 0.4);display:flex;align-items:center;justify-content:center">
+    <svg class="ic" width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="none" opacity="1" stroke="#7070D9" stroke-width="2.1495652173913045" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8.5v7M8.5 12h7" fill="none" opacity="1" stroke="#7070D9" stroke-width="2.1495652173913045" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 3v18" fill="none" opacity="1" stroke="#7070D9" stroke-width="2.1495652173913045" stroke-linecap="round" stroke-linejoin="round"/></svg></span>MultiVault</div></body></html>

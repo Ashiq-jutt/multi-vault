@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "rnflashlist_autolinked_build",
+		"source" : "/Users/pl/Documents/Personal/multi-vault/mobile/node_modules/@shopify/flash-list/android/build/generated/source/codegen/jni"
+	}
+}
